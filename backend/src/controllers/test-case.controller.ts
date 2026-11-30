@@ -1,27 +1,40 @@
 import type { Request, Response } from "express";
 import * as testCaseService from "../services/test-case.service.ts";
 
-export const getAllTestCases = (_req: Request, res: Response): void => {
-  res.json({ success: true, message: "OK", data: testCaseService.listTestCases() });
+export const getAllTestCases = async (
+  _req: Request,
+  res: Response,
+): Promise<void> => {
+  const testCases = await testCaseService.listTestCases();
+  res.json({ success: true, message: "OK", data: testCases });
 };
 
-export const getTestCaseSummary = (_req: Request, res: Response): void => {
-  res.json({ success: true, message: "OK", data: testCaseService.getTestCaseSummary() });
+export const getTestCaseSummary = async (
+  _req: Request,
+  res: Response,
+): Promise<void> => {
+  const getTestCaseSummary = await testCaseService.getTestCaseSummary();
+  res.json({ success: true, message: "OK", data: getTestCaseSummary });
 };
-
-export const getTestCaseById = (req: Request, res: Response): void => {
+export const getTestCaseById = async (
+  req: Request<{ testCaseId: string }>,
+  res: Response,
+): Promise<void> => {
   const rawId = req.params.testCaseId;
 
-  if (typeof rawId !== "string" || !/^[1-9]\d*$/.test(rawId)) {
-    res.status(400).json({ success: false, message: "testCaseId must be a positive integer" });
+  if (!/^[a-f\d]{24}$/i.test(rawId)) {
+    res
+      .status(400)
+      .json({ success: false, message: "testCaseId must be a valid ObjectId" });
     return;
   }
 
-  const id = Number(rawId);
-  const testCase = testCaseService.findTestCaseById(id);
+  const testCase = await testCaseService.findTestCaseById(rawId);
 
   if (!testCase) {
-    res.status(404).json({ success: false, message: `Test case ${id} not found` });
+    res
+      .status(404)
+      .json({ success: false, message: `Test case ${rawId} not found` });
     return;
   }
 
