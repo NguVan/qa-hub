@@ -1,10 +1,15 @@
-import type { Summary, TestCase } from "../types/test-case.ts";
-import { testCases } from "../data/test-cases.ts";
+import { TestCaseModel } from "../models/test-case.model.ts";
 import { getSummary } from "../utils/summary.ts";
 
-export const listTestCases = (): TestCase[] => testCases;
+export const listTestCases = async () => {
+  return TestCaseModel.find().select("-__v").lean();
+};
 
-export const findTestCaseById = (id: number): TestCase | undefined =>
-  testCases.find((tc) => tc.id === id);
+export const findTestCaseById = async (id: string) => {
+  return TestCaseModel.findById(id).select("-__v").lean();
+};
 
-export const getTestCaseSummary = (): Summary => getSummary(testCases);
+export const getTestCaseSummary = async () => {
+  const testCases = await TestCaseModel.find().select("status").lean();
+  return getSummary(testCases);
+};
