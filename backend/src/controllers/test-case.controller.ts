@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import * as testCaseService from "../services/test-case.service.ts";
-
+import { isObjectId } from "../utils/object-id.ts";
 export const getAllTestCases = async (
   _req: Request,
   res: Response,
@@ -22,7 +22,7 @@ export const getTestCaseById = async (
 ): Promise<void> => {
   const rawId = req.params.testCaseId;
 
-  if (!/^[a-f\d]{24}$/i.test(rawId)) {
+  if (!isObjectId(rawId)) {
     res
       .status(400)
       .json({ success: false, message: "testCaseId must be a valid ObjectId" });
